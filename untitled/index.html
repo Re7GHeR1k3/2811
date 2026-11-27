@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Наш маленький квест ❤️ 28.11</title>
+
+  <!-- Подключение Google Fonts: Playfair Display (заголовки) + Nunito (текст и кнопки) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS для адаптивной сетки и утилит -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       ПАЛИТРА И БАЗОВЫЕ СТИЛИ (ТЁПЛЫЙ РОМАНТИЧНЫЙ СКРАПБУК)
+       ========================================================================= */
+    :root {
+      --bg-ivory: #FFF8F3;
+      --bg-blush: #FDECEF;
+      --accent-berry: #D94A6E;
+      --accent-berry-dark: #BA385A;
+      --text-espresso: #3A272B;
+      --text-soft: #7B5C63;
+      --card-surface: #FFFFFF;
+      --gold-warm: #D9A05B;
+      --border-rose: rgba(217, 74, 110, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-espresso);
+      background-color: var(--bg-ivory);
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(253, 236, 239, 0.95) 0%, transparent 48%),
+        radial-gradient(circle at 92% 85%, rgba(217, 160, 91, 0.12) 0%, transparent 46%),
+        radial-gradient(circle at 80% 15%, rgba(253, 236, 239, 0.7) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    }
+
+    /* =========================================================================
+       ФОНОВЫЕ ЛЕТАЮЩИЕ СЕРДЕЧКИ И КОНФЕТТИ
+       ========================================================================= */
+    #bg-hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .ambient-heart {
+      position: absolute;
+      bottom: -36px;
+      opacity: 0;
+      user-select: none;
+      animation: floatAmbient linear infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatAmbient {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.28;
+      }
+      82% {
+        opacity: 0.22;
+      }
+      100% {
+        transform: translateY(-108dvh) translateX(var(--drift, 24px)) rotate(var(--rot, 20deg)) scale(1.08);
+        opacity: 0;
+      }
+    }
+
+    /* Мини-всплеск сердечек при правильном ответе */
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 70;
+      font-size: 20px;
+      will-change: transform, opacity;
+      animation: burstFly 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstFly {
+      0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.25) rotate(var(--br));
+        opacity: 0;
+      }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 65;
+    }
+
+    /* =========================================================================
+       КАРТОЧКИ, КНОПКИ И ПЕРЕХОДЫ МЕЖДУ ЭКРАНАМИ
+       ========================================================================= */
+    .scrapbook-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border-rose);
+      border-radius: 26px;
+      box-shadow:
+        0 14px 36px -12px rgba(217, 74, 110, 0.16),
+        0 4px 12px -4px rgba(58, 39, 43, 0.06);
+    }
+
+    .stage-screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage-screen.active {
+      display: block;
+    }
+
+    .stage-screen.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn-berry {
+      background: linear-gradient(135deg, #E35D80 0%, #D94A6E 55%, #C33B5D 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px rgba(217, 74, 110, 0.55);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .btn-berry:hover:not(:disabled) {
+      filter: brightness(1.04);
+      box-shadow: 0 10px 24px -6px rgba(217, 74, 110, 0.65);
+    }
+
+    .btn-berry:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-soft {
+      background: var(--bg-blush);
+      color: var(--text-espresso);
+      border: 1.5px solid rgba(217, 74, 110, 0.22);
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #FADCE3;
+      border-color: var(--accent-berry);
+    }
+
+    .btn-soft:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* Анимации состояний */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-8px); }
+      36% { transform: translateX(8px); }
+      54% { transform: translateX(-6px); }
+      72% { transform: translateX(6px); }
+      88% { transform: translateX(-3px); }
+    }
+
+    .animate-shake {
+      animation: shakeX 0.42s ease-in-out;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .animate-heart-pulse {
+      animation: gentlePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes unlockGlow {
+      0%, 100% { box-shadow: 0 8px 20px -5px rgba(217, 74, 110, 0.48), 0 0 0 0 rgba(217, 74, 110, 0.35); }
+      50% { box-shadow: 0 10px 26px -5px rgba(217, 74, 110, 0.6), 0 0 0 10px rgba(217, 74, 110, 0); }
+    }
+
+    .btn-glow {
+      animation: unlockGlow 2.1s infinite;
+    }
+
+    /* Состояния кнопок квиза */
+    .quiz-option-wrong {
+      background: #FFE5E8 !important;
+      border-color: #E03E52 !important;
+      color: #9E1C2D !important;
+    }
+
+    .quiz-option-correct {
+      background: #E7F8EE !important;
+      border-color: #2EAE68 !important;
+      color: #1A5C38 !important;
+    }
+
+    /* =========================================================================
+       УРОВЕНЬ 1 (ШАГ 8): АРЕНА УБЕГАЮЩЕЙ КНОПКИ «НЕТ»
+       ========================================================================= */
+    .love-arena {
+      position: relative;
+      width: 100%;
+      min-height: 235px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #FFFDFB 0%, #FDECEF 100%);
+      border: 1.5px dashed rgba(217, 74, 110, 0.32);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px;
+    }
+
+    #btn-love-no {
+      transition: left 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.15s ease;
+      touch-action: none;
+      user-select: none;
+    }
+
+    /* =========================================================================
+       УРОВЕНЬ 2: ИГРА «НАЙДИ ПАРУ» (3D ПЕРЕВОРОТ КАРТОЧЕК 4:5)
+       ========================================================================= */
+    .memory-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      perspective: 950px;
+      -webkit-perspective: 950px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .memory-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+      border-radius: 16px;
+    }
+
+    .memory-card.flipped .memory-card-inner,
+    .memory-card.matched .memory-card-inner {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    .memory-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    /* Рубашка карточки с паттерном, датой 28.11 и мини-деталями F1 */
+    .memory-back {
+      background-color: #F8D4DE;
+      background-image:
+        radial-gradient(rgba(217, 74, 110, 0.16) 1.4px, transparent 1.4px),
+        linear-gradient(145deg, #FDECEF 0%, #F6C8D6 100%);
+      background-size: 11px 11px, 100% 100%;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 6px 14px -4px rgba(217, 74, 110, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+    }
+
+    .memory-back-pill {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(217, 74, 110, 0.22);
+      color: var(--accent-berry);
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(217, 74, 110, 0.12);
+    }
+
+    /* Лицевая сторона: фото/видео на всю карточку + матовая подпись внизу */
+    .memory-front {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+      background: #FFF9F6;
+      border: 2px solid rgba(217, 74, 110, 0.22);
+      box-shadow: 0 6px 16px -4px rgba(58, 39, 43, 0.14);
+      position: relative;
+    }
+
+    .memory-card.matched .memory-front {
+      border-color: var(--gold-warm);
+      box-shadow: 0 0 0 2px rgba(217, 160, 91, 0.4), 0 8px 18px -4px rgba(217, 74, 110, 0.28);
+      animation: matchedBounce 0.45s ease;
+    }
+
+    @keyframes matchedBounce {
+      0% { transform: rotateY(180deg) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.06); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    .memory-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .memory-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 6px 5px;
+      background: rgba(255, 248, 243, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-top: 1px solid rgba(255, 255, 255, 0.65);
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-espresso);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .memory-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      background: linear-gradient(160deg, #FFF8F3 0%, #FDECEF 100%);
+    }
+
+    /* =========================================================================
+       УРОВЕНЬ 3: КОНВЕРТЫ С ПОЗДРАВЛЕНИЯМИ ОТ ДРУЗЕЙ
+       ========================================================================= */
+    .envelope-tile {
+      position: relative;
+      background: linear-gradient(180deg, #FFF7F8 0%, #FDECEF 100%);
+      border: 1.5px solid rgba(217, 74, 110, 0.24);
+      border-radius: 20px;
+      padding: 40px 10px 14px;
+      text-align: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 6px 16px -6px rgba(217, 74, 110, 0.16);
+    }
+
+    .envelope-tile:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px -6px rgba(217, 74, 110, 0.26);
+    }
+
+    .envelope-tile:active {
+      transform: scale(0.97);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 44px;
+      background: linear-gradient(180deg, #F8D3DE 0%, #F2BCCD 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 94%);
+      pointer-events: none;
+      transition: background 0.3s ease, opacity 0.3s ease;
+    }
+
+    .envelope-tile.opened {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF8F3 100%);
+      border-color: rgba(217, 160, 91, 0.55);
+    }
+
+    .envelope-tile.opened .envelope-flap {
+      background: linear-gradient(180deg, #F6E6CF 0%, #EED5B1 100%);
+      opacity: 0.78;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E25479 0%, #B83155 100%);
+      color: #FFFFFF;
+      border: 2px solid #FFF8F3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 3px 8px rgba(184, 49, 85, 0.38);
+      transition: background 0.25s ease;
+    }
+
+    .envelope-tile.opened .wax-seal {
+      background: linear-gradient(135deg, #3BB273 0%, #2B8C59 100%);
+      box-shadow: 0 3px 8px rgba(43, 140, 89, 0.32);
+    }
+
+    /* Модальное окно открытого конверта */
+    .modal-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      transform: translateY(20px) scale(0.96);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    /* =========================================================================
+       ФИНАЛ: БУМАГА ПИСЬМА, ПОЛАРОИД И СКРЕТЧ-КАРТА
+       ========================================================================= */
+    .scrapbook-letter {
+      position: relative;
+      background-color: #FFFDF9;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 31px,
+        rgba(217, 74, 110, 0.08) 31px,
+        rgba(217, 74, 110, 0.08) 32px
+      );
+      border: 1.5px solid rgba(217, 160, 91, 0.35);
+      border-radius: 26px;
+      box-shadow: 0 10px 28px -10px rgba(58, 39, 43, 0.14);
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 96px;
+      height: 22px;
+      background: rgba(242, 188, 205, 0.78);
+      border-left: 2px dashed rgba(255, 255, 255, 0.75);
+      border-right: 2px dashed rgba(255, 255, 255, 0.75);
+      box-shadow: 0 2px 6px rgba(58, 39, 43, 0.08);
+      z-index: 5;
+    }
+
+    .scratch-box {
+      position: relative;
+      width: 100%;
+      min-height: 178px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px dashed rgba(217, 160, 91, 0.75);
+      background: linear-gradient(135deg, #FFF9F0 0%, #FDECEF 100%);
+      box-shadow: inset 0 0 18px rgba(217, 160, 91, 0.12), 0 8px 22px -8px rgba(217, 74, 110, 0.22);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      touch-action: none;
+      transition: opacity 0.65s ease;
+      z-index: 10;
+    }
+
+    #scratch-canvas.revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Полноэкранный холст конфетти и сердечек -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Мягкие летающие сердечки на фоне -->
+<div id="bg-hearts-layer" aria-hidden="true"></div>
+
+<!-- Плавающая кнопка фоновой музыки (показывается автоматически, если заполнен CONFIG.music) -->
+<button
+  id="btn-music-float"
+  type="button"
+  class="hidden fixed top-3 right-3 z-50 h-11 px-3.5 rounded-full bg-white/90 backdrop-blur border border-[#D94A6E]/25 shadow-md flex items-center gap-2 text-xs font-extrabold text-[#3A272B] hover:bg-[#FDECEF] active:scale-95 transition"
+  aria-label="Включить или поставить на паузу музыку"
+>
+  <span id="music-icon" class="text-base">🎵</span>
+  <span id="music-label">Музыка</span>
+</button>
+
+<!-- Главный мобильно-адаптивный контейнер -->
+<div id="app-shell" class="relative z-10 w-full max-w-[520px] mx-auto min-h-[100dvh] flex flex-col px-4 py-5 sm:py-7">
+
+  <!-- ======================================================================
+       ВЕРХНЯЯ СТРОКА ЭТАПОВ (видна после успешного входа)
+       ====================================================================== -->
+  <header id="top-nav-bar" class="hidden mb-4">
+    <div class="scrapbook-card px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-extrabold text-[#D94A6E]">28.11</span>
+        <span class="text-[#D94A6E]/30">•</span>
+        <span id="stage-subtitle" class="text-xs sm:text-sm font-bold text-[#7B5C63]">Уровень 1</span>
+      </div>
+      <div id="stage-dots" class="flex items-center gap-1.5" aria-label="Прогресс квеста"></div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       ОСНОВНАЯ ОБЛАСТЬ ЭКРАНОВ
+       ====================================================================== -->
+  <main class="flex-1 flex flex-col justify-center">
+
+    <!-- ====================================================================
+         ЭКРАН 0: ВХОД ПО СЕКРЕТНОМУ КОДУ
+         ==================================================================== -->
+    <section id="screen-login" class="stage-screen active visible">
+      <div class="scrapbook-card p-6 sm:p-8 text-center">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-[#FDECEF] to-[#FFF3E4] border-2 border-white shadow-md flex items-center justify-center relative">
+          <span class="text-4xl animate-heart-pulse" role="img" aria-label="Сердце">💝</span>
+          <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white shadow flex items-center justify-center text-sm">🔐</span>
+        </div>
+
+        <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#D94A6E] mb-1.5">
+          Секретный доступ
+        </p>
+        <h1 class="font-serif-display text-3xl sm:text-[34px] font-bold text-[#3A272B] leading-tight mb-2">
+          Только для <span id="login-name-span" class="italic text-[#D94A6E]">моей любимой</span>
+        </h1>
+        <p class="text-sm text-[#7B5C63] leading-relaxed mb-6">
+          К нашей годовщине я сделал для тебя маленький квест. Введи наш секретный код, чтобы открыть первую страницу ✨
+        </p>
+
+        <form id="login-form" class="space-y-3" novalidate>
+          <div id="passcode-box">
+            <input
+              id="passcode-input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="Введи секретный код..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-[#FFF8F3] border-2 border-[#D94A6E]/25 text-center text-base sm:text-lg font-extrabold tracking-wider text-[#3A272B] placeholder-[#B4949B] focus:outline-none focus:border-[#D94A6E] focus:bg-white transition"
+            />
+          </div>
+
+          <p id="login-error" class="text-sm font-bold text-[#D94A6E] min-h-[22px] opacity-0 transition-opacity duration-200"></p>
+
+          <button
+            type="submit"
+            class="btn-berry w-full py-3.5 px-6 rounded-2xl font-extrabold text-base flex items-center justify-center gap-2"
+          >
+            <span>Открыть квест</span>
+            <span>💌</span>
+          </button>
+        </form>
+
+        <!-- Кнопка и текст подсказки -->
+        <div class="mt-5 pt-4 border-t border-[#D94A6E]/12">
+          <button
+            id="btn-toggle-hint"
+            type="button"
+            class="text-xs font-extrabold text-[#D94A6E] hover:underline py-1 px-2"
+          >
+            Нужна подсказка? 💡
+          </button>
+          <p id="login-hint-text" class="hidden mt-2 text-xs sm:text-sm text-[#7B5C63] bg-[#FFF8F3] border border-[#D94A6E]/15 rounded-xl p-3 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ЭКРАН 1: КВИЗ (7 ВОПРОСОВ + 8-Й «ТЫ МЕНЯ ЛЮБИШЬ?»)
+         ==================================================================== -->
+    <section id="screen-quiz" class="stage-screen">
+      <div class="scrapbook-card p-5 sm:p-7">
+
+        <!-- Шкала из 8 сердечек сверху -->
+        <div class="mb-5">
+          <div class="flex items-center justify-between text-xs font-extrabold text-[#7B5C63] mb-2">
+            <span class="text-[#D94A6E]">💘 Проверка памяти</span>
+            <span id="quiz-step-counter">Шаг 1 из 8</span>
+          </div>
+          <div id="quiz-hearts-bar" class="flex items-center justify-between gap-1 bg-[#FFF8F3] border border-[#D94A6E]/15 rounded-2xl px-3 py-2"></div>
+        </div>
+
+        <!-- Обычные вопросы (шаги 1–7) -->
+        <div id="quiz-mcq-view">
+          <h2 id="quiz-question-text" class="font-serif-display text-xl sm:text-2xl font-bold text-[#3A272B] leading-snug mb-5"></h2>
+
+          <div id="quiz-options-list" class="space-y-2.5"></div>
+
+          <!-- Сообщение при ошибке или успехе -->
+          <div id="quiz-status-banner" class="hidden mt-4 rounded-2xl p-3.5 text-center text-sm font-extrabold transition-all"></div>
+        </div>
+
+        <!-- Шаг 8: «Главный вопрос: ты меня любишь?» -->
+        <div id="quiz-love-view" class="hidden text-center">
+          <h2 id="love-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-[#3A272B] leading-tight mb-2">
+            Главный вопрос: ты меня любишь?
+          </h2>
+          <p id="love-subtext" class="text-sm font-bold text-[#D94A6E] min-h-[24px] mb-4">
+            Отвечай честно 😉
+          </p>
+
+          <div id="love-arena" class="love-arena">
+            <button
+              id="btn-love-yes"
+              type="button"
+              class="btn-berry px-9 py-4 rounded-2xl font-extrabold text-lg z-10 transition-transform duration-200"
+            >
+              Да ❤️
+            </button>
+            <button
+              id="btn-love-no"
+              type="button"
+              class="btn-soft px-6 py-2.5 rounded-xl font-extrabold text-sm z-20"
+            >
+              Нет
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ЭКРАН 2: ИГРА «НАЙДИ ПАРУ» (6 ПАР / 12 КАРТОЧЕК)
+         ==================================================================== -->
+    <section id="screen-memory" class="stage-screen">
+      <div class="scrapbook-card p-5 sm:p-6">
+        <div class="text-center mb-4">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEF] text-[#D94A6E] text-xs font-extrabold mb-2">
+              🃏 Уровень 2
+            </span>
+          <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#3A272B] leading-tight">
+            Найди все пары
+          </h2>
+          <p class="text-xs sm:text-sm text-[#7B5C63] mt-1">
+            Открой все наши любимые моменты, чтобы перейти к поздравлениям 💕
+          </p>
+        </div>
+
+        <!-- Счётчик найденных пар -->
+        <div class="flex items-center justify-between gap-2 bg-[#FFF8F3] border border-[#D94A6E]/15 rounded-2xl px-4 py-2.5 mb-4 text-xs sm:text-sm font-extrabold">
+          <span id="memory-pairs-label" class="text-[#D94A6E]">Пар найдено: 0 из 6</span>
+          <span id="memory-moves-label" class="text-[#7B5C63]">Ходы: 0</span>
+        </div>
+
+        <!-- Поле карточек: 3×4 на мобильном, 4×3 на компьютере -->
+        <div id="memory-board" class="grid grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3 w-full"></div>
+
+        <!-- Победный блок после сбора всех 6 пар -->
+        <div id="memory-complete-box" class="hidden mt-5 p-4 rounded-2xl bg-gradient-to-r from-[#FDECEF] to-[#FFF6E9] border border-[#D9A05B]/45 text-center">
+          <p class="font-serif-display text-2xl font-bold text-[#D94A6E] mb-1">
+            Все пары найдены! 🎉
+          </p>
+          <p class="text-xs sm:text-sm text-[#7B5C63] mb-4">
+            Умница! А теперь смотри, кто ещё захотел поздравить нас сегодня 💌
+          </p>
+          <button
+            id="btn-go-friends"
+            type="button"
+            class="btn-berry btn-glow w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm sm:text-base"
+          >
+            Открыть стену поздравлений 💌
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ЭКРАН 3: СТЕНА ПОЗДРАВЛЕНИЙ ОТ ДРУЗЕЙ (КОНВЕРТЫ)
+         ==================================================================== -->
+    <section id="screen-friends" class="stage-screen">
+      <div class="scrapbook-card p-5 sm:p-6">
+        <div class="text-center mb-4">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEF] text-[#D94A6E] text-xs font-extrabold mb-2">
+              💌 Уровень 3
+            </span>
+          <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#3A272B] leading-tight">
+            Поздравления от друзей
+          </h2>
+          <p class="text-xs sm:text-sm text-[#7B5C63] mt-1 leading-relaxed">
+            Наши близкие подготовили для нас тёплые слова. Нажимай на каждый конверт, чтобы прочитать и посмотреть сюрпризы!
+          </p>
+        </div>
+
+        <!-- Счётчик открытых конвертов -->
+        <div class="flex justify-center mb-4">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF8F3] border border-[#D9A05B]/45 text-xs sm:text-sm font-extrabold text-[#3A272B]">
+            <span>📬</span>
+            <span id="friends-counter-label">Открыто поздравлений: 0 из 3</span>
+          </div>
+        </div>
+
+        <!-- Адаптивная сетка конвертов (под любое количество друзей) -->
+        <div id="friends-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5"></div>
+
+        <!-- Кнопка перехода к главному финалу -->
+        <button
+          id="btn-go-finale"
+          type="button"
+          disabled
+          class="w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm sm:text-base transition-all duration-300 bg-[#EFE2E5] text-[#9A7F85] cursor-not-allowed"
+        >
+          🔒 Открой все конверты, чтобы увидеть финал
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ЭКРАН 4: ГЛАВНЫЙ ФИНАЛ (ТАЙМЕР, ПИСЬМО И СКРЕТЧ-КАРТА)
+         ==================================================================== -->
+    <section id="screen-finale" class="stage-screen">
+      <div class="space-y-4 pb-8">
+
+        <!-- Карточка 1: Живой таймер отношений -->
+        <div class="scrapbook-card p-5 sm:p-6 text-center">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECEF] text-[#D94A6E] text-xs font-extrabold mb-2">
+              🥂 Наша годовщина
+            </span>
+          <h2 id="finale-heading" class="font-serif-display text-2xl sm:text-3xl font-bold text-[#3A272B] leading-tight mb-1">
+            С нашей годовщиной, любимая ❤️
+          </h2>
+          <p class="text-xs sm:text-sm text-[#7B5C63] mb-4">
+            Мы счастливы вместе уже:
+          </p>
+
+          <div class="grid grid-cols-4 gap-2">
+            <div class="bg-[#FFF8F3] border border-[#D94A6E]/18 rounded-2xl py-2.5 px-1">
+              <div id="t-days" class="text-xl sm:text-2xl font-extrabold text-[#D94A6E] leading-none">365</div>
+              <div id="t-days-lbl" class="text-[11px] font-bold text-[#7B5C63] mt-1">дней</div>
+            </div>
+            <div class="bg-[#FFF8F3] border border-[#D94A6E]/18 rounded-2xl py-2.5 px-1">
+              <div id="t-hours" class="text-xl sm:text-2xl font-extrabold text-[#D94A6E] leading-none">00</div>
+              <div id="t-hours-lbl" class="text-[11px] font-bold text-[#7B5C63] mt-1">часов</div>
+            </div>
+            <div class="bg-[#FFF8F3] border border-[#D94A6E]/18 rounded-2xl py-2.5 px-1">
+              <div id="t-mins" class="text-xl sm:text-2xl font-extrabold text-[#D94A6E] leading-none">00</div>
+              <div id="t-mins-lbl" class="text-[11px] font-bold text-[#7B5C63] mt-1">минут</div>
+            </div>
+            <div class="bg-[#FFF8F3] border border-[#D94A6E]/18 rounded-2xl py-2.5 px-1">
+              <div id="t-secs" class="text-xl sm:text-2xl font-extrabold text-[#D94A6E] leading-none">00</div>
+              <div id="t-secs-lbl" class="text-[11px] font-bold text-[#7B5C63] mt-1">секунд</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Карточка 2: Письмо и совместное фото/видео -->
+        <div class="scrapbook-letter p-6 sm:p-7">
+          <!-- Необязательное фото или видео пары в стиле полароид -->
+          <div id="finale-media-wrap" class="hidden relative max-w-[280px] mx-auto mb-6 mt-1">
+            <div class="washi-tape"></div>
+            <div class="bg-white p-2.5 pb-5 rounded-2xl shadow-md border border-[#3A272B]/10 -rotate-1">
+              <div id="finale-media-slot" class="rounded-xl overflow-hidden bg-[#FDECEF]"></div>
+              <p class="font-serif-display italic text-center text-sm text-[#7B5C63] mt-2.5 leading-none">
+                Мы • 28.11 ❤️
+              </p>
+            </div>
+          </div>
+
+          <h3 class="font-serif-display italic text-2xl font-bold text-[#D94A6E] mb-3">
+            Моей самой родной 💌
+          </h3>
+
+          <div id="finale-letter-paragraphs" class="space-y-3 text-[15px] sm:text-base text-[#3A272B] leading-relaxed font-semibold"></div>
+
+          <p id="finale-signature" class="font-serif-display italic text-xl font-bold text-[#D94A6E] text-right mt-5"></p>
+        </div>
+
+        <!-- Карточка 3: Интерактивная скретч-карта -->
+        <div class="scrapbook-card p-5 sm:p-6 text-center">
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#D9A05B] mb-1">
+            Последний сюрприз
+          </p>
+          <h3 id="coupon-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-[#3A272B] mb-1">
+            Секретный купон
+          </h3>
+          <p id="scratch-hint" class="text-xs sm:text-sm text-[#7B5C63] mb-4">
+            Потри пальцем по золотистому слою, чтобы открыть подарок ✨
+          </p>
+
+          <div id="scratch-box" class="scratch-box flex items-center justify-center p-5">
+            <!-- Скрытый текст купона под скретч-слоем -->
+            <div class="relative z-0 text-center px-2">
+              <div class="text-2xl mb-1.5">🎟️✨🥂</div>
+              <p id="coupon-text" class="text-base sm:text-lg font-extrabold text-[#3A272B] leading-snug mb-2"></p>
+              <span class="inline-block px-3 py-1 rounded-full bg-[#FDECEF] text-[#D94A6E] text-xs font-extrabold">
+                  Действует бессрочно ❤️
+                </span>
+            </div>
+
+            <!-- Защитный стираемый холст -->
+            <canvas id="scratch-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Кнопка повторного прохождения -->
+        <div class="text-center pt-1">
+          <button
+            id="btn-restart"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold text-[#7B5C63] bg-white/85 hover:bg-white border border-[#D94A6E]/20 transition active:scale-95"
+          >
+            <span>Пройти квест ещё раз</span>
+            <span>↺</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ========================================================================
+     МОДАЛЬНОЕ ОКНО ПОЗДРАВЛЕНИЯ ОТ ДРУГА (ТЕКСТ + ФОТО + ВИДЕО)
+     ======================================================================== -->
+<div
+  id="friend-modal"
+  class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C181C]/60 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-name"
+>
+  <div class="modal-card w-full max-w-[440px] max-h-[88dvh] overflow-y-auto scrapbook-card p-5 sm:p-6 relative">
+    <button
+      id="btn-modal-x"
+      type="button"
+      class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FDECEF] text-[#7B5C63] hover:text-[#D94A6E] flex items-center justify-center font-extrabold text-base transition active:scale-95"
+      aria-label="Закрыть поздравление"
+    >✕</button>
+
+    <!-- Аватар и имя друга -->
+    <div class="text-center mb-4 pr-4 pl-4">
+      <div id="modal-avatar" class="w-14 h-14 mx-auto mb-2.5 rounded-full bg-gradient-to-br from-[#FDECEF] to-[#FFF2E2] border-2 border-white shadow flex items-center justify-center text-3xl"></div>
+      <h3 id="modal-name" class="font-serif-display text-2xl font-bold text-[#3A272B] leading-tight"></h3>
+      <p id="modal-role" class="text-xs font-extrabold uppercase tracking-wider text-[#D94A6E] mt-0.5"></p>
+    </div>
+
+    <!-- Фото от друга (показывается, если файл указан и загрузился) -->
+    <div id="modal-photo-wrap" class="hidden mb-3.5 rounded-2xl overflow-hidden border border-[#D94A6E]/15 bg-[#FFF8F3]">
+      <img id="modal-photo-img" src="" alt="Фото от друга" class="w-full max-h-[260px] object-cover block" />
+    </div>
+
+    <!-- Видео-поздравление от друга (HTML5 плеер) -->
+    <div id="modal-video-wrap" class="hidden mb-3.5 rounded-2xl overflow-hidden border border-[#D94A6E]/20 bg-[#1F1517]">
+      <video
+        id="modal-video-player"
+        controls
+        playsinline
+        preload="metadata"
+        class="w-full max-h-[300px] block bg-black"
+      ></video>
+      <p id="modal-video-fallback" class="hidden p-3 text-center text-xs font-bold text-[#FDECEF] bg-[#3A272B]"></p>
+    </div>
+
+    <!-- Текст поздравления -->
+    <div class="bg-[#FFF8F3] border border-[#D94A6E]/15 rounded-2xl p-4 mb-5">
+      <p id="modal-message" class="text-sm sm:text-[15px] text-[#3A272B] leading-relaxed whitespace-pre-line font-semibold"></p>
+    </div>
+
+    <button
+      id="btn-modal-done"
+      type="button"
+      class="btn-berry w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm sm:text-base"
+    >
+      Спасибо! 💖
+    </button>
+  </div>
+</div>
+
+<!-- ========================================================================
+     СКРИПТ ПРИЛОЖЕНИЯ: НАСТРОЙКИ CONFIG И ЛОГИКА ВСЕХ УРОВНЕЙ
+     ======================================================================== -->
+<script>
+  /**
+   * =========================================================================
+   * 🎀 ГЛАВНЫЕ НАСТРОЙКИ СТРАНИЦЫ (РЕДАКТИРУЙ ТОЛЬКО ЭТОТ БЛОК!)
+   * =========================================================================
+   * Как подготовить папку для GitHub Pages:
+   *   index.html           <- этот файл
+   *   photos/              <- папка для фотографий (1.jpg, 2.jpg, 3.jpg, 4.png, 5.jpg, 6.png и фото друзей)
+   *   videos/              <- папка для видео-поздравлений друзей (например, friend2.mp4)
+   *   media/               <- (опционально) папка для фоновой музыки (например, song.mp3)
+   */
+  const CONFIG = {
+    // Имя или ласковое обращение на первом экране
+    girlfriendName: "моей любимой",
+
+    // Необязательная фоновая музыка (например: "media/song.mp3").
+    // Если строка пустая "", кнопка музыки скрыта.
+    music: "",
+
+    // Секретный код входа (регистр и пробелы не имеют значения)
+    passcode: "2811KA12OP81",
+
+    // Подсказка по кнопке «Нужна подсказка?»
+    passcodeHint: "Подсказка: дата нашего начала (ДДММ) + инициалы и номера двух наших любимых пилотов Формулы-1 🏎️💨",
+
+    // Весёлые сообщения при неправильном коде
+    wrongPasscodeMessages: [
+      "Неа 🙈 Вспоминай дату и наших любимых пилотов Ф1!",
+      "Замочек не поддаётся! Проверь инициалы и номера пилотов 🏎️",
+      "Почти... но сердце требует точный код 💔 Жми подсказку ниже!",
+      "Хмм, Фаршеслав Хрустикович не одобряет такой код 😄 Попробуй ещё раз!"
+    ],
+
+    // =======================================================================
+    // УРОВЕНЬ 1: КВИЗ (7 ВОПРОСОВ + 8-Й «ТЫ МЕНЯ ЛЮБИШЬ?»)
+    // =======================================================================
+    quiz: [
+      {
+        question: "Кто из нас двоих первый написал или сделал первый шаг?",
+        options: ["Я", "Ты", "Некий Фаршеслав Хрустикович"],
+        correctIndex: 2,
+        successNote: "Легенда, с которой всё началось! 🏆❤️",
+        wrongHint: "Неа, без легендарного третьего лица тут точно не обошлось 😏"
+      },
+      {
+        question: "Мой любимый футбольный клуб?",
+        options: ["Реал Мадрид", "Барселона", "Бавария"],
+        correctIndex: 1,
+        successNote: "Visca el Barça! Всё верно 💙❤️",
+        wrongHint: "Ой-ой, за такой ответ можно и жёлтую карточку получить! Попробуй ещё раз ⚽"
+      },
+      {
+        question: "Какая моя любимая игра?",
+        options: ["Лига Легенд", "Фортнайт", "Формула 1", "Ненавижу все"],
+        correctIndex: 3,
+        successNote: "Абсолютная правда 😂 Зато тебя я обожаю!",
+        wrongHint: "Слишком оптимистично 😅 Подумай, как я обычно реагирую на игры!"
+      },
+      {
+        question: "Моё любимое блюдо?",
+        options: ["Пицца пепперони", "Карбонара", "Суши Филадельфия", "Борщ"],
+        correctIndex: 1,
+        successNote: "Ммм, карбонара — попадание в самое сердечко 🍝✨",
+        wrongHint: "Вкусно, но не мой абсолютный фаворит! Ищи итальянскую классику 🇮🇹"
+      },
+      {
+        question: "Продолжи фразу: Ландо Норрис — ...",
+        options: ["Будущий чемпион", "Хуесос", "Главный добряк паддока", "Пилот McLaren"],
+        correctIndex: 1,
+        successNote: "База! Тут вообще без вариантов 😂🏎️",
+        wrongHint: "Ну ты чего, слишком вежливо для нашей локальной базы! Попробуй ещё 😉"
+      },
+      {
+        question: "Имена всех наших плюшевых деток?",
+        options: [
+          "Сёма, Гена, Антон, Борис",
+          "Сёма, Гена, Стасик, Борис",
+          "Сёма, Витя, Стасик, Борис",
+          "Кеша, Гена, Стасик, Олег"
+        ],
+        correctIndex: 1,
+        successNote: "Все четверо на месте! Плюшевая семья гордится тобой 🧸💕",
+        wrongHint: "Кто-то из плюшевых сейчас обиделся, что его перепутали! Перечитай внимательно 🧸"
+      },
+      {
+        question: "Точное название модели моего мотоцикла?",
+        options: [
+          "Honda CB 500 F 2015",
+          "Honda CBR 600 RR 2013",
+          "Honda CBR 500 RA 2013",
+          "Honda CBR 500 R 2018"
+        ],
+        correctIndex: 2,
+        successNote: "Идеально! Точнее, чем в техпаспорте 🏍️🔥",
+        wrongHint: "Очень близко, но присмотрись к буквам и году выпуска! 🏍️"
+      }
+    ],
+
+    // Настройки 8-го шага (убегающая кнопка «Нет»)
+    loveStep: {
+      question: "Главный вопрос: ты меня любишь?",
+      yesText: "Да ❤️",
+      noText: "Нет",
+      dodgeTexts: ["Мимо 😜", "Не поймаешь!", "Подумай ещё", "Ага, щас"]
+    },
+
+    // =======================================================================
+    // УРОВЕНЬ 2: ИГРА «НАЙДИ ПАРУ» (6 ПАР = 12 КАРТОЧЕК)
+    // Положи 6 фото в папку photos/ с такими именами (или поменяй пути ниже).
+    // При желании для любой карточки можно указать короткое видео в поле video: "videos/clip.mp4"
+    // =======================================================================
+    memoryPairs: [
+      { id: "p1", image: "img/1.jpg", video: "", label: "Мото-обнимашки", emoji: "🏍️" },
+      { id: "p2", image: "img/2.jpg", video: "", label: "Уют в лифте", emoji: "🫂" },
+      { id: "p3", image: "img/3.jpg", video: "", label: "Ночной поцелуй", emoji: "💋" },
+      { id: "p4", image: "img/4.jpg", video: "", label: "Спа-вечер", emoji: "🧖‍♀️" },
+      { id: "p5", image: "img/5.jpg", video: "", label: "Хитрые глазки", emoji: "👀" },
+      { id: "p6", image: "img/6.jpg", video: "", label: "Дай лапку", emoji: "🐾" }
+    ],
+
+    // =======================================================================
+    // УРОВЕНЬ 3: ПОЗДРАВЛЕНИЯ ОТ ДРУЗЕЙ
+    // Добавляй СКОЛЬКО УГОДНО друзей — просто копируй любой объект { ... },
+    // Ниже показаны 3 примера: только текст, фото+текст и видео+текст.
+    // =======================================================================
+    friends: [
+      {
+        // ПРИМЕР 1: Только текст (без фото и видео)
+        name: "SECRET FRIEND 1",
+        role: "Мучачо",
+        avatarEmoji: "🥂",
+        photo: "",
+        video: "videos/video.mp4",
+      },
+      {
+        // ПРИМЕР 2: Фото + текст (положи фото в photos/friend1.jpg или очисти photo: "")
+        name: "SECRET FRIEND 2",
+        role: "Сын",
+        avatarEmoji: "🌸",
+        photo: "",
+        video: "videos/video1.mp4"
+      },
+      {
+        // ПРИМЕР 3: Видео + текст (положи видео в videos/friend2.mp4 — на конверте появится бейдж 🎬 Видео)
+        name: "SECRET FRIEND 3",
+        role: "Геншмненок",
+        avatarEmoji: "🎬",
+        photo: "",
+        video: "videos/video2.mp4",
+      }
+    ],
+
+    // =======================================================================
+    // ЭКРАН 4: ГЛАВНЫЙ ФИНАЛ (ТАЙМЕР, ПИСЬМО И СКРЕТЧ-КАРТА)
+    // =======================================================================
+    finale: {
+      // Дата и время начала отношений для живого таймера (формат ГГГГ-ММ-ДДTЧЧ:ММ:СС)
+      anniversaryStartDate: "2025-11-28T00:00:00",
+
+      // Совместное фото или видео над письмом (скроется аккуратно, если файла ещё нет)
+      couplePhoto: "photos/3.jpg",
+      coupleVideo: "",
+
+      letterTitle: "С нашей годовщиной, любимая ❤️",
+
+      // Отредактируй эти абзацы под себя — напиши своё главное письмо
+      letterParagraphs: [
+        "Солнышко прошёл уже целый год с того самого дня, как мы вместе, и каждый день рядом с тобой делает меня по-настоящему счастливым.",
+        "Спасибо тебе за твой смех, за заботу, шутки, прогулки, покатушки и за то, что ты всегда рядом.",
+        "Я безумно люблю тебя и очень жду все наши новые приключения, поездки и моменты впереди!"
+      ],
+
+      signature: "Витюня ❤️",
+
+      couponTitle: "Секретный купон",
+      couponText: "Романтический ужин"
+    }
+  };
+
+
+  /* =========================================================================
+     НЕЖНЫЕ ЗВУКИ (Web Audio API) + ОПЦИОНАЛЬНАЯ ФОНОВАЯ МУЗЫКА
+     ========================================================================= */
+  const AudioFX = (() => {
+    let ctx = null;
+    let bgAudio = null;
+    let isMusicPlaying = false;
+
+    function getCtx() {
+      try {
+        if (!ctx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) ctx = new Ctx();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume();
+      } catch (_) {}
+      return ctx;
+    }
+
+    function tone(freq, dur = 0.13, type = "sine", vol = 0.06, delay = 0) {
+      try {
+        const c = getCtx();
+        if (!c) return;
+        const t0 = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      } catch (_) {}
+    }
+
+    return {
+      setupMusic(url) {
+        if (!url || !url.trim()) return false;
+        try {
+          bgAudio = new Audio(url.trim());
+          bgAudio.loop = true;
+          bgAudio.volume = 0.35;
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
+      toggleMusic() {
+        if (!bgAudio) return false;
+        try {
+          if (isMusicPlaying) {
+            bgAudio.pause();
+            isMusicPlaying = false;
+          } else {
+            bgAudio.play().catch(() => {});
+            isMusicPlaying = true;
+          }
+        } catch (_) {
+          isMusicPlaying = false;
+        }
+        return isMusicPlaying;
+      },
+      pop() { tone(520, 0.08, "sine", 0.055); },
+      flip() { tone(430, 0.075, "triangle", 0.05); },
+      wrong() {
+        tone(220, 0.13, "triangle", 0.06, 0);
+        tone(175, 0.16, "triangle", 0.06, 0.09);
+      },
+      good() {
+        tone(523.25, 0.12, "sine", 0.065, 0);
+        tone(659.25, 0.15, "sine", 0.065, 0.08);
+      },
+      match() {
+        tone(587.33, 0.11, "sine", 0.065, 0);
+        tone(783.99, 0.14, "sine", 0.065, 0.07);
+        tone(1046.5, 0.2, "sine", 0.06, 0.15);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.26, "sine", 0.07, i * 0.095));
+      }
+    };
+  })();
+
+
+  /* =========================================================================
+     КОНФЕТТИ И ВСПЛЕСКИ СЕРДЕЧЕК
+     ========================================================================= */
+  const Celebration = (() => {
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let rafId = null;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    const palette = ["#D94A6E", "#F08CA5", "#D9A05B", "#F5C67A", "#E66C8B", "#C86D8E"];
+
+    function drawHeart(x, y, size, color, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size * 0.58;
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(0, -s * 0.2, -s, -s * 0.2, -s, s * 0.35);
+      ctx.bezierCurveTo(-s, s * 0.9, 0, s * 1.35, 0, s * 1.65);
+      ctx.bezierCurveTo(0, s * 1.35, s, s * 0.9, s, s * 0.35);
+      ctx.bezierCurveTo(s, -s * 0.2, 0, -s * 0.2, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      particles = particles.filter((p) => p.alpha > 0.02 && p.y < window.innerHeight + 40);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.vx *= 0.99;
+        p.rot += p.vRot;
+        if (p.y > window.innerHeight * 0.62) p.alpha -= 0.015;
+
+        if (p.heart) {
+          drawHeart(p.x, p.y, p.size, p.color, p.rot, Math.max(0, p.alpha));
+        } else {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.62);
+          ctx.restore();
+        }
+      }
+
+      if (particles.length > 0) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        rafId = null;
+      }
+    }
+
+    return {
+      confetti(count = 85, originY = 0.3) {
+        resize();
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight * originY;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.8 + Math.random() * 8.5;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 90,
+            y: cy + (Math.random() - 0.5) * 40,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4.4,
+            g: 0.16 + Math.random() * 0.08,
+            size: 7 + Math.random() * 7,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.16,
+            alpha: 1,
+            heart: Math.random() < 0.5
+          });
+        }
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      },
+
+      // Мини-всплеск сердечек вокруг элемента (например, правильной кнопки)
+      miniHearts(anchorEl, count = 8) {
+        const rect = anchorEl
+          ? anchorEl.getBoundingClientRect()
+          : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const icons = ["❤️", "💖", "💕", "✨", "💗"];
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("span");
+          el.className = "burst-heart";
+          el.textContent = icons[i % icons.length];
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const dist = 42 + Math.random() * 54;
+          el.style.setProperty("--bx", `${Math.cos(angle) * dist}px`);
+          el.style.setProperty("--by", `${Math.sin(angle) * dist - 24}px`);
+          el.style.setProperty("--br", `${(Math.random() - 0.5) * 40}deg`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 980);
+        }
+      }
+    };
+  })();
+
+
+  /* =========================================================================
+     СОСТОЯНИЕ КВЕСТА И ОБЩИЕ ХЕЛПЕРЫ
+     ========================================================================= */
+  const State = {
+    currentScreen: "screen-login",
+    wrongLoginCount: 0,
+    quizIndex: 0,
+    quizAdvancing: false,
+    dodgeCount: 0,
+    memoryDeck: [],
+    flipped: [],
+    matchedCount: 0,
+    movesCount: 0,
+    memoryLocked: false,
+    openedFriends: new Set(),
+    timerId: null,
+    scratchBound: false,
+    scratchRevealed: false,
+    lastScratchWidth: 0
+  };
+
+  function pluralize(n, one, few, many) {
+    const a = Math.abs(n) % 100;
+    const b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b > 1 && b < 5) return few;
+    if (b === 1) return one;
+    return many;
+  }
+
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function spawnAmbientHearts() {
+    const layer = document.getElementById("bg-hearts-layer");
+    const symbols = ["💕", "💗", "✨", "🤍", "💖"];
+    for (let i = 0; i < 13; i++) {
+      const span = document.createElement("span");
+      span.className = "ambient-heart";
+      span.textContent = symbols[i % symbols.length];
+      span.style.left = `${4 + Math.random() * 92}%`;
+      span.style.fontSize = `${13 + Math.random() * 13}px`;
+      span.style.animationDuration = `${12 + Math.random() * 10}s`;
+      span.style.animationDelay = `${-Math.random() * 18}s`;
+      span.style.setProperty("--drift", `${(Math.random() - 0.5) * 56}px`);
+      span.style.setProperty("--rot", `${(Math.random() - 0.5) * 44}deg`);
+      layer.appendChild(span);
+    }
+  }
+
+  function updateTopNav(stageNum) {
+    const bar = document.getElementById("top-nav-bar");
+    const subtitle = document.getElementById("stage-subtitle");
+    const dots = document.getElementById("stage-dots");
+    const shell = document.getElementById("app-shell");
+
+    // Расширяем контейнер на десктопе для сетки 4×3 в игре «Найди пару»
+    if (stageNum === 2) {
+      shell.classList.remove("max-w-[520px]");
+      shell.classList.add("max-w-[660px]");
+    } else {
+      shell.classList.remove("max-w-[660px]");
+      shell.classList.add("max-w-[520px]");
+    }
+
+    if (stageNum === 0) {
+      bar.classList.add("hidden");
+      return;
+    }
+
+    bar.classList.remove("hidden");
+    const titles = {
+      1: "Квиз • 1/4",
+      2: "Найди пару • 2/4",
+      3: "Друзья • 3/4",
+      4: "Финал • 4/4"
+    };
+    subtitle.textContent = titles[stageNum] || "";
+
+    dots.innerHTML = "";
+    for (let i = 1; i <= 4; i++) {
+      const el = document.createElement("span");
+      el.className = "text-sm leading-none transition-transform duration-300";
+      if (i < stageNum) {
+        el.textContent = "💖";
+      } else if (i === stageNum) {
+        el.textContent = "❤️";
+        el.style.transform = "scale(1.18)";
+      } else {
+        el.textContent = "🤍";
+        el.style.opacity = "0.6";
+      }
+      dots.appendChild(el);
+    }
+  }
+
+  function goToScreen(nextId, stageNum) {
+    const prevEl = document.getElementById(State.currentScreen);
+    const nextEl = document.getElementById(nextId);
+    if (!nextEl) return;
+
+    const reveal = () => {
+      State.currentScreen = nextId;
+      updateTopNav(stageNum);
+      nextEl.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          nextEl.classList.add("visible");
+          if (nextId === "screen-finale") {
+            enterFinale();
+          }
+        });
+      });
+    };
+
+    if (prevEl && prevEl !== nextEl) {
+      prevEl.classList.remove("visible");
+      setTimeout(() => {
+        prevEl.classList.remove("active");
+        reveal();
+      }, 230);
+    } else {
+      reveal();
+    }
+  }
+
+
+  /* =========================================================================
+     ЭКРАН 0: СЕКРЕТНЫЙ КОД ВХОДА (2811KA12OP81)
+     ========================================================================= */
+  function initLogin() {
+    document.getElementById("login-name-span").textContent = CONFIG.girlfriendName;
+    document.getElementById("login-hint-text").textContent = CONFIG.passcodeHint;
+
+    const btnHint = document.getElementById("btn-toggle-hint");
+    const hintText = document.getElementById("login-hint-text");
+    btnHint.addEventListener("click", () => {
+      AudioFX.pop();
+      hintText.classList.toggle("hidden");
+    });
+
+    const form = document.getElementById("login-form");
+    const input = document.getElementById("passcode-input");
+    const box = document.getElementById("passcode-box");
+    const errEl = document.getElementById("login-error");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      // Игнорируем пробелы и регистр букв
+      const entered = input.value.replace(/\s+/g, "").toUpperCase();
+      const expected = String(CONFIG.passcode).replace(/\s+/g, "").toUpperCase();
+
+      if (entered === expected) {
+        AudioFX.good();
+        errEl.style.opacity = "0";
+        input.blur();
+        startQuiz();
+        goToScreen("screen-quiz", 1);
+      } else {
+        AudioFX.wrong();
+        const msgs = CONFIG.wrongPasscodeMessages;
+        errEl.textContent = msgs[State.wrongLoginCount % msgs.length];
+        errEl.style.opacity = "1";
+        State.wrongLoginCount++;
+
+        box.classList.remove("animate-shake");
+        void box.offsetWidth;
+        box.classList.add("animate-shake");
+        input.focus();
+      }
+    });
+  }
+
+
+  /* =========================================================================
+     ЭКРАН 1: КВИЗ (7 ВОПРОСОВ + 8-Й «ТЫ МЕНЯ ЛЮБИШЬ?»)
+     ========================================================================= */
+  function startQuiz() {
+    State.quizIndex = 0;
+    State.quizAdvancing = false;
+    State.dodgeCount = 0;
+
+    document.getElementById("quiz-mcq-view").classList.remove("hidden");
+    document.getElementById("quiz-love-view").classList.add("hidden");
+
+    // Сброс убегающей кнопки
+    const btnNo = document.getElementById("btn-love-no");
+    const btnYes = document.getElementById("btn-love-yes");
+    btnNo.style.position = "static";
+    btnNo.style.left = "";
+    btnNo.style.top = "";
+    btnNo.textContent = CONFIG.loveStep.noText;
+    btnYes.textContent = CONFIG.loveStep.yesText;
+    btnYes.style.transform = "scale(1)";
+
+    renderQuizStep();
+  }
+
+  function renderQuizHeartsBar(activeStepIndex) {
+    const totalSteps = CONFIG.quiz.length + 1; // 7 вопросов + 8-й «Ты меня любишь?»
+    document.getElementById("quiz-step-counter").textContent = `Шаг ${activeStepIndex + 1} из ${totalSteps}`;
+
+    const bar = document.getElementById("quiz-hearts-bar");
+    bar.innerHTML = "";
+    for (let i = 0; i < totalSteps; i++) {
+      const span = document.createElement("span");
+      span.className = "text-base sm:text-lg transition-transform duration-300 select-none";
+      if (i < activeStepIndex) {
+        span.textContent = "💖";
+      } else if (i === activeStepIndex) {
+        span.textContent = "❤️";
+        span.style.transform = "scale(1.22)";
+      } else {
+        span.textContent = "🤍";
+        span.style.opacity = "0.55";
+      }
+      bar.appendChild(span);
+    }
+  }
+
+  function renderQuizStep() {
+    const totalMcq = CONFIG.quiz.length;
+    renderQuizHeartsBar(State.quizIndex);
+
+    if (State.quizIndex >= totalMcq) {
+      showLoveStep();
+      return;
+    }
+
+    const q = CONFIG.quiz[State.quizIndex];
+    State.quizAdvancing = false;
+
+    document.getElementById("quiz-question-text").textContent = q.question;
+    const list = document.getElementById("quiz-options-list");
+    const banner = document.getElementById("quiz-status-banner");
+    list.innerHTML = "";
+    banner.classList.add("hidden");
+
+    q.options.forEach((optText, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-soft w-full min-h-[50px] text-left px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-3";
+      btn.innerHTML = `
+          <span class="w-7 h-7 shrink-0 rounded-full bg-white text-[#D94A6E] text-xs font-extrabold flex items-center justify-center shadow-sm">
+            ${idx + 1}
+          </span>
+          <span class="leading-snug">${optText}</span>
+        `;
+
+      btn.addEventListener("click", () => handleMcqClick(idx, btn, q));
+      list.appendChild(btn);
+    });
+  }
+
+  function handleMcqClick(selectedIdx, btn, q) {
+    if (State.quizAdvancing) return;
+
+    const banner = document.getElementById("quiz-status-banner");
+
+    if (selectedIdx === q.correctIndex) {
+      // Правильный выбор: зелёная подсветка, сердечки и переход к следующему вопросу
+      State.quizAdvancing = true;
+      AudioFX.good();
+      btn.classList.remove("quiz-option-wrong");
+      btn.classList.add("quiz-option-correct");
+      Celebration.miniHearts(btn, 9);
+
+      banner.className = "mt-4 rounded-2xl p-3.5 text-center text-sm font-extrabold bg-[#E7F8EE] border border-[#2EAE68]/35 text-[#1A5C38]";
+      banner.textContent = q.successNote || "В точку! 💖";
+      banner.classList.remove("hidden");
+
+      setTimeout(() => {
+        State.quizIndex++;
+        renderQuizStep();
+      }, 1200);
+    } else {
+      // Неправильный выбор: красная тряска, весёлая подсказка и можно сразу выбрать снова
+      AudioFX.wrong();
+      btn.classList.add("quiz-option-wrong");
+      btn.classList.remove("animate-shake");
+      void btn.offsetWidth;
+      btn.classList.add("animate-shake");
+
+      banner.className = "mt-4 rounded-2xl p-3 text-center text-xs sm:text-sm font-extrabold bg-[#FFE5E8] border border-[#E03E52]/30 text-[#9E1C2D]";
+      banner.textContent = q.wrongHint || "Неа, попробуй другой вариант 😜";
+      banner.classList.remove("hidden");
+    }
+  }
+
+  function showLoveStep() {
+    document.getElementById("quiz-mcq-view").classList.add("hidden");
+    document.getElementById("quiz-love-view").classList.remove("hidden");
+    document.getElementById("love-title").textContent = CONFIG.loveStep.question;
+    document.getElementById("love-subtext").textContent = "Отвечай честно 😉";
+  }
+
+  function dodgeLoveNo(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    AudioFX.pop();
+
+    const arena = document.getElementById("love-arena");
+    const btnNo = document.getElementById("btn-love-no");
+    const btnYes = document.getElementById("btn-love-yes");
+    const subtext = document.getElementById("love-subtext");
+
+    const dodgeTexts = CONFIG.loveStep.dodgeTexts;
+    const nextText = dodgeTexts[State.dodgeCount % dodgeTexts.length];
+    btnNo.textContent = nextText;
+    subtext.textContent = nextText;
+    State.dodgeCount++;
+
+    // Чуть увеличиваем кнопку «Да ❤️» с каждой попыткой нажать «Нет»
+    const scale = Math.min(1 + State.dodgeCount * 0.06, 1.32);
+    btnYes.style.transform = `scale(${scale})`;
+
+    // Вычисляем безопасные координаты внутри love-arena, не перекрывая «Да ❤️»
+    const arenaRect = arena.getBoundingClientRect();
+    const yesRect = btnYes.getBoundingClientRect();
+    const noW = btnNo.offsetWidth || 110;
+    const noH = btnNo.offsetHeight || 42;
+    const pad = 12;
+
+    const maxX = Math.max(pad, arenaRect.width - noW - pad);
+    const maxY = Math.max(pad, arenaRect.height - noH - pad);
+
+    const yLeft = yesRect.left - arenaRect.left - 10;
+    const yTop = yesRect.top - arenaRect.top - 10;
+    const yRight = yLeft + yesRect.width + 20;
+    const yBottom = yTop + yesRect.height + 20;
+
+    let chosenX = pad;
+    let chosenY = pad;
+
+    for (let tries = 0; tries < 30; tries++) {
+      const cx = pad + Math.random() * (maxX - pad);
+      const cy = pad + Math.random() * (maxY - pad);
+      const overlaps =
+        cx < yRight && cx + noW > yLeft && cy < yBottom && cy + noH > yTop;
+      chosenX = cx;
+      chosenY = cy;
+      if (!overlaps) break;
+    }
+
+    btnNo.style.position = "absolute";
+    btnNo.style.left = `${Math.round(chosenX)}px`;
+    btnNo.style.top = `${Math.round(chosenY)}px`;
+  }
+
+
+  /* =========================================================================
+     ЭКРАН 2: ИГРА «НАЙДИ ПАРУ» (6 ПАР / 12 КАРТОЧЕК)
+     ========================================================================= */
+  function initMemoryGame() {
+    const pairs = CONFIG.memoryPairs.slice(0, 6);
+    const deck = [];
+    pairs.forEach((p) => {
+      deck.push({ ...p, uid: `${p.id}-a` });
+      deck.push({ ...p, uid: `${p.id}-b` });
+    });
+
+    State.memoryDeck = shuffle(deck);
+    State.flipped = [];
+    State.matchedCount = 0;
+    State.movesCount = 0;
+    State.memoryLocked = false;
+
+    document.getElementById("memory-pairs-label").textContent = `Пар найдено: 0 из ${pairs.length}`;
+    document.getElementById("memory-moves-label").textContent = "Ходы: 0";
+    document.getElementById("memory-complete-box").classList.add("hidden");
+
+    const board = document.getElementById("memory-board");
+    board.innerHTML = "";
+
+    // Небольшой SVG-силуэт болида Ф1 для рубашки карточек
+    const f1IconSvg = `
+        <svg width="34" height="14" viewBox="0 0 64 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M5 17H16L22 10H38L47 14H58V19H5V17Z" fill="#D94A6E" fill-opacity="0.82"/>
+          <path d="M24 10L29 6H35L37 10H24Z" fill="#3A272B" fill-opacity="0.72"/>
+          <circle cx="17" cy="19" r="5" fill="#3A272B"/>
+          <circle cx="17" cy="19" r="2.1" fill="#FFF8F3"/>
+          <circle cx="48" cy="19" r="5" fill="#3A272B"/>
+          <circle cx="48" cy="19" r="2.1" fill="#FFF8F3"/>
+          <rect x="4" y="11" width="5" height="2.4" rx="1" fill="#D94A6E"/>
+        </svg>
+      `;
+
+    State.memoryDeck.forEach((card, index) => {
+      const cardEl = document.createElement("div");
+      cardEl.className = "memory-card";
+      cardEl.setAttribute("role", "button");
+      cardEl.setAttribute("aria-label", "Открыть карточку");
+
+      const inner = document.createElement("div");
+      inner.className = "memory-card-inner";
+
+      // Рубашка карточки (28.11 + сердечко + болид F1)
+      const back = document.createElement("div");
+      back.className = "memory-face memory-back";
+      back.innerHTML = `
+          <span class="text-base leading-none">❤️</span>
+          <span class="memory-back-pill">28.11</span>
+          ${f1IconSvg}
+        `;
+
+      // Лицевая сторона
+      const front = document.createElement("div");
+      front.className = "memory-face memory-front";
+
+      const fileHint = card.video && card.video.trim() ? card.video : card.image;
+
+      // Резервная карточка (показывается, если фото/видео ещё не загружены в папку)
+      const fallback = document.createElement("div");
+      fallback.className = "memory-fallback hidden";
+      fallback.innerHTML = `
+          <span class="text-3xl sm:text-4xl leading-none mb-1.5">${card.emoji || "❤️"}</span>
+          <span class="text-[11px] font-extrabold text-[#3A272B] leading-tight mb-1">${card.label}</span>
+          <span class="text-[9px] font-bold text-[#9C7880] bg-white/80 px-1.5 py-0.5 rounded-md border border-[#D94A6E]/15 max-w-full truncate">${fileHint || "нет файла"}</span>
+        `;
+
+      const caption = document.createElement("div");
+      caption.className = "memory-caption";
+      caption.textContent = card.label;
+
+      const hasVideo = Boolean(card.video && card.video.trim());
+      const hasImage = Boolean(card.image && card.image.trim());
+
+      if (hasVideo) {
+        const vid = document.createElement("video");
+        vid.className = "memory-media";
+        vid.src = card.video;
+        vid.muted = true;
+        vid.loop = true;
+        vid.autoplay = true;
+        vid.playsInline = true;
+        vid.setAttribute("muted", "");
+        vid.setAttribute("playsinline", "");
+        vid.onerror = () => {
+          vid.style.display = "none";
+          caption.style.display = "none";
+          fallback.classList.remove("hidden");
+        };
+        front.appendChild(vid);
+        front.appendChild(caption);
+        front.appendChild(fallback);
+      } else if (hasImage) {
+        const img = document.createElement("img");
+        img.className = "memory-media";
+        img.src = card.image;
+        img.alt = card.label;
+        img.loading = "eager";
+        img.onerror = () => {
+          img.style.display = "none";
+          caption.style.display = "none";
+          fallback.classList.remove("hidden");
+        };
+        front.appendChild(img);
+        front.appendChild(caption);
+        front.appendChild(fallback);
+      } else {
+        fallback.classList.remove("hidden");
+        front.appendChild(fallback);
+      }
+
+      inner.appendChild(back);
+      inner.appendChild(front);
+      cardEl.appendChild(inner);
+
+      cardEl.addEventListener("click", () => handleMemoryFlip(index, cardEl));
+      board.appendChild(cardEl);
+    });
+  }
+
+  function handleMemoryFlip(index, cardEl) {
+    if (State.memoryLocked) return;
+    if (cardEl.classList.contains("flipped") || cardEl.classList.contains("matched")) return;
+
+    AudioFX.flip();
+    cardEl.classList.add("flipped");
+
+    // Если на карточке есть видео, мягко запускаем его при перевороте
+    const vid = cardEl.querySelector("video");
+    if (vid) vid.play().catch(() => {});
+
+    State.flipped.push({ index, el: cardEl, card: State.memoryDeck[index] });
+
+    if (State.flipped.length === 2) {
+      State.memoryLocked = true;
+      State.movesCount++;
+      document.getElementById("memory-moves-label").textContent = `Ходы: ${State.movesCount}`;
+
+      const [first, second] = State.flipped;
+      const totalPairs = Math.min(CONFIG.memoryPairs.length, 6);
+
+      if (first.card.id === second.card.id) {
+        setTimeout(() => {
+          AudioFX.match();
+          first.el.classList.add("matched");
+          second.el.classList.add("matched");
+          Celebration.miniHearts(second.el, 6);
+
+          State.matchedCount++;
+          document.getElementById("memory-pairs-label").textContent = `Пар найдено: ${State.matchedCount} из ${totalPairs}`;
+          State.flipped = [];
+          State.memoryLocked = false;
+
+          if (State.matchedCount === totalPairs) {
+            setTimeout(() => {
+              AudioFX.fanfare();
+              Celebration.confetti(65, 0.45);
+              const winBox = document.getElementById("memory-complete-box");
+              winBox.classList.remove("hidden");
+              winBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }, 300);
+          }
+        }, 220);
+      } else {
+        setTimeout(() => {
+          first.el.classList.remove("flipped");
+          second.el.classList.remove("flipped");
+          State.flipped = [];
+          State.memoryLocked = false;
+        }, 760);
+      }
+    }
+  }
+
+
+  /* =========================================================================
+     ЭКРАН 3: СТЕНА ПОЗДРАВЛЕНИЙ ОТ ДРУЗЕЙ (КОНВЕРТЫ + МОДАЛКА С ВИДЕО)
+     ========================================================================= */
+  function initFriendsWall() {
+    State.openedFriends = new Set();
+    renderEnvelopes();
+    updateFriendsCounter();
+  }
+
+  function renderEnvelopes() {
+    const grid = document.getElementById("friends-grid");
+    grid.innerHTML = "";
+
+    CONFIG.friends.forEach((friend, idx) => {
+      const opened = State.openedFriends.has(idx);
+      const hasVideo = Boolean(friend.video && friend.video.trim());
+
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = `envelope-tile ${opened ? "opened" : ""}`;
+
+      tile.innerHTML = `
+          <div class="envelope-flap"></div>
+          <div class="wax-seal">${opened ? "✓" : "❤"}</div>
+          ${hasVideo ? `<span class="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-full bg-[#3A272B]/85 text-[#FFF8F3] text-[9.5px] font-extrabold tracking-wide shadow-sm">🎬 Видео</span>` : ""}
+          <div class="mt-3 flex flex-col items-center">
+            <span class="text-2xl mb-1 leading-none">${friend.avatarEmoji || "💌"}</span>
+            <span class="font-extrabold text-sm text-[#3A272B] leading-tight">${friend.name}</span>
+            <span class="text-[11px] font-bold text-[#7B5C63] mt-0.5">${friend.role || "Поздравление"}</span>
+            <span class="mt-2 inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+        opened ? "bg-[#E7F8EE] text-[#1F7A49]" : "bg-white/85 text-[#D94A6E]"
+      }">
+              ${opened ? "Прочитано ✨" : "Открыть"}
+            </span>
+          </div>
+        `;
+
+      tile.addEventListener("click", () => openFriendModal(idx));
+      grid.appendChild(tile);
+    });
+  }
+
+  function openFriendModal(idx) {
+    const friend = CONFIG.friends[idx];
+    if (!friend) return;
+
+    AudioFX.good();
+    State.openedFriends.add(idx);
+    renderEnvelopes();
+    updateFriendsCounter();
+
+    document.getElementById("modal-avatar").textContent = friend.avatarEmoji || "💌";
+    document.getElementById("modal-name").textContent = friend.name;
+    document.getElementById("modal-role").textContent = friend.role || "Поздравление";
+    document.getElementById("modal-message").textContent = friend.message || "";
+
+    // Фото от друга (graceful fallback, если файла нет)
+    const photoWrap = document.getElementById("modal-photo-wrap");
+    const photoImg = document.getElementById("modal-photo-img");
+    if (friend.photo && friend.photo.trim()) {
+      photoWrap.classList.remove("hidden");
+      photoImg.onerror = () => photoWrap.classList.add("hidden");
+      photoImg.src = friend.photo.trim();
+    } else {
+      photoWrap.classList.add("hidden");
+      photoImg.removeAttribute("src");
+    }
+
+    // Видео-поздравление от друга
+    const videoWrap = document.getElementById("modal-video-wrap");
+    const videoEl = document.getElementById("modal-video-player");
+    const videoFallback = document.getElementById("modal-video-fallback");
+
+    videoEl.pause();
+    videoEl.currentTime = 0;
+    videoFallback.classList.add("hidden");
+    videoEl.classList.remove("hidden");
+
+    if (friend.video && friend.video.trim()) {
+      const vPath = friend.video.trim();
+      videoWrap.classList.remove("hidden");
+      videoEl.onerror = () => {
+        videoEl.classList.add("hidden");
+        videoFallback.textContent = `🎬 Здесь появится видео (${vPath}), когда ты добавишь файл в папку репозитория.`;
+        videoFallback.classList.remove("hidden");
+      };
+      videoEl.src = vPath;
+      videoEl.load();
+    } else {
+      videoWrap.classList.add("hidden");
+      videoEl.removeAttribute("src");
+      videoEl.load();
+    }
+
+    document.getElementById("friend-modal").classList.add("open");
+  }
+
+  function closeFriendModal() {
+    const modal = document.getElementById("friend-modal");
+    if (!modal.classList.contains("open")) return;
+
+    AudioFX.pop();
+
+    // Обязательная пауза и сброс любого видео при закрытии окна
+    const videoEl = document.getElementById("modal-video-player");
+    if (videoEl) {
+      try {
+        videoEl.pause();
+        videoEl.currentTime = 0;
+      } catch (_) {}
+    }
+
+    modal.classList.remove("open");
+  }
+
+  function updateFriendsCounter() {
+    const total = CONFIG.friends.length;
+    const opened = State.openedFriends.size;
+    const left = Math.max(0, total - opened);
+
+    document.getElementById("friends-counter-label").textContent = `Открыто поздравлений: ${opened} из ${total}`;
+
+    const btn = document.getElementById("btn-go-finale");
+    if (left === 0) {
+      btn.disabled = false;
+      btn.className = "btn-berry btn-glow w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer";
+      btn.textContent = "Открыть главный финал ✨";
+    } else {
+      btn.disabled = true;
+      btn.className = "w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm sm:text-base transition-all duration-300 bg-[#EFE2E5] text-[#9A7F85] cursor-not-allowed";
+      btn.textContent = `🔒 Открой все конверты (осталось ${left})`;
+    }
+  }
+
+
+  /* =========================================================================
+     ЭКРАН 4: ФИНАЛ (ЖИВОЙ ТАЙМЕР, ПИСЬМО И СКРЕТЧ-КАРТА)
+     ========================================================================= */
+  function enterFinale() {
+    AudioFX.fanfare();
+    Celebration.confetti(120, 0.25);
+
+    const f = CONFIG.finale;
+    document.getElementById("finale-heading").textContent = f.letterTitle;
+    document.getElementById("finale-signature").textContent = f.signature;
+    document.getElementById("coupon-title").textContent = f.couponTitle;
+    document.getElementById("coupon-text").textContent = f.couponText;
+
+    // Совместное фото или видео пары (аккуратно скрывается, если файла нет)
+    const mediaWrap = document.getElementById("finale-media-wrap");
+    const mediaSlot = document.getElementById("finale-media-slot");
+    mediaSlot.innerHTML = "";
+    mediaWrap.classList.add("hidden");
+
+    if (f.coupleVideo && f.coupleVideo.trim()) {
+      const vid = document.createElement("video");
+      vid.src = f.coupleVideo.trim();
+      vid.controls = true;
+      vid.playsInline = true;
+      vid.preload = "metadata";
+      vid.className = "w-full max-h-[280px] object-cover block";
+      vid.onerror = () => mediaWrap.classList.add("hidden");
+      mediaSlot.appendChild(vid);
+      mediaWrap.classList.remove("hidden");
+    } else if (f.couplePhoto && f.couplePhoto.trim()) {
+      const img = document.createElement("img");
+      img.src = f.couplePhoto.trim();
+      img.alt = "Наше совместное фото";
+      img.className = "w-full aspect-[4/5] max-h-[300px] object-cover block";
+      img.onerror = () => mediaWrap.classList.add("hidden");
+      mediaSlot.appendChild(img);
+      mediaWrap.classList.remove("hidden");
+    }
+
+    // Абзацы твоего письма
+    const bodyEl = document.getElementById("finale-letter-paragraphs");
+    bodyEl.innerHTML = "";
+    f.letterParagraphs.forEach((text) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      bodyEl.appendChild(p);
+    });
+
+    startLiveTimer();
+
+    requestAnimationFrame(() => {
+      initScratchCard(true);
+    });
+  }
+
+  function startLiveTimer() {
+    if (State.timerId) clearInterval(State.timerId);
+    const startTime = new Date(CONFIG.finale.anniversaryStartDate).getTime();
+
+    function update() {
+      const diffSec = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
+      const days = Math.floor(diffSec / 86400);
+      const hours = Math.floor((diffSec % 86400) / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+      const secs = diffSec % 60;
+
+      document.getElementById("t-days").textContent = String(days);
+      document.getElementById("t-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("t-mins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("t-secs").textContent = String(secs).padStart(2, "0");
+
+      document.getElementById("t-days-lbl").textContent = pluralize(days, "день", "дня", "дней");
+      document.getElementById("t-hours-lbl").textContent = pluralize(hours, "час", "часа", "часов");
+      document.getElementById("t-mins-lbl").textContent = pluralize(mins, "минута", "минуты", "минут");
+      document.getElementById("t-secs-lbl").textContent = pluralize(secs, "секунда", "секунды", "секунд");
+    }
+
+    update();
+    State.timerId = setInterval(update, 1000);
+  }
+
+
+  /* =========================================================================
+     ИНТЕРАКТИВНАЯ СКРЕТЧ-КАРТА (HTML5 Canvas: touch + mouse)
+     ========================================================================= */
+  function initScratchCard(forceReset = false) {
+    const box = document.getElementById("scratch-box");
+    const canvas = document.getElementById("scratch-canvas");
+    const hint = document.getElementById("scratch-hint");
+    if (!box || !canvas) return;
+
+    const rect = box.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+
+    if (!forceReset && Math.abs(rect.width - State.lastScratchWidth) < 8) return;
+
+    State.lastScratchWidth = rect.width;
+    State.scratchRevealed = false;
+    canvas.classList.remove("revealed");
+    hint.textContent = "Потри пальцем по золотистому слою, чтобы открыть подарок ✨";
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+
+    // Металлический розово-золотой градиент
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, "#E7B4BE");
+    grad.addColorStop(0.32, "#E4C08E");
+    grad.addColorStop(0.65, "#F2CED6");
+    grad.addColorStop(1, "#D69E73");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Диагональные световые блики для эффекта фольги
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+    for (let i = -1; i < 6; i++) {
+      ctx.beginPath();
+      const x = i * (canvas.width / 4);
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + 36 * dpr, 0);
+      ctx.lineTo(x - 40 * dpr, canvas.height);
+      ctx.lineTo(x - 76 * dpr, canvas.height);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Мелкие блёстки
+    for (let i = 0; i < 60; i++) {
+      const sx = Math.random() * canvas.width;
+      const sy = Math.random() * canvas.height;
+      const r = (0.9 + Math.random() * 2) * dpr;
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.28 + Math.random() * 0.45})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Надпись по центру
+    ctx.fillStyle = "rgba(58, 39, 43, 0.78)";
+    ctx.font = `800 ${Math.round(18 * dpr)}px Nunito, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Сотри пальцем ✨", canvas.width / 2, canvas.height / 2);
+
+    if (!State.scratchBound) {
+      State.scratchBound = true;
+      let drawing = false;
+      let prevPt = null;
+      let stepCount = 0;
+
+      function getPt(clientX, clientY) {
+        const b = canvas.getBoundingClientRect();
+        const sx = canvas.width / b.width;
+        const sy = canvas.height / b.height;
+        return {
+          x: (clientX - b.left) * sx,
+          y: (clientY - b.top) * sy,
+          r: 25 * sx
+        };
+      }
+
+      function scratchAt(clientX, clientY) {
+        if (State.scratchRevealed) return;
+        const pt = getPt(clientX, clientY);
+        const c = canvas.getContext("2d", { willReadFrequently: true });
+        c.globalCompositeOperation = "destination-out";
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.lineWidth = pt.r * 2;
+
+        if (prevPt) {
+          c.beginPath();
+          c.moveTo(prevPt.x, prevPt.y);
+          c.lineTo(pt.x, pt.y);
+          c.stroke();
+        } else {
+          c.beginPath();
+          c.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        prevPt = pt;
+        stepCount++;
+        if (stepCount % 6 === 0) evaluateScratchPercent();
+      }
+
+      function evaluateScratchPercent() {
+        if (State.scratchRevealed) return;
+        try {
+          const c = canvas.getContext("2d", { willReadFrequently: true });
+          const data = c.getImageData(0, 0, canvas.width, canvas.height).data;
+          let cleared = 0;
+          let total = 0;
+
+          for (let i = 3; i < data.length; i += 16) {
+            total++;
+            if (data[i] < 128) cleared++;
+          }
+
+          // Автоматическое полное раскрытие после >50% стёртой площади
+          if (total > 0 && cleared / total > 0.5) {
+            State.scratchRevealed = true;
+            canvas.classList.add("revealed");
+            hint.textContent = "Ура! Купон открыт — делай скриншот и предъявляй в любой момент 🎉";
+            AudioFX.fanfare();
+            Celebration.confetti(70, 0.72);
+          }
+        } catch (_) {}
+      }
+
+      // Мышь
+      canvas.addEventListener("mousedown", (e) => {
+        drawing = true;
+        prevPt = null;
+        scratchAt(e.clientX, e.clientY);
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (drawing) scratchAt(e.clientX, e.clientY);
+      });
+      window.addEventListener("mouseup", () => {
+        if (drawing) {
+          drawing = false;
+          prevPt = null;
+          evaluateScratchPercent();
+        }
+      });
+
+      // Тачскрин
+      canvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          drawing = true;
+          prevPt = null;
+          scratchAt(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (drawing && e.touches.length > 0) {
+          e.preventDefault();
+          scratchAt(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", () => {
+        if (drawing) {
+          drawing = false;
+          prevPt = null;
+          evaluateScratchPercent();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (State.currentScreen === "screen-finale" && !State.scratchRevealed) {
+          initScratchCard(false);
+        }
+      });
+    }
+  }
+
+
+  /* =========================================================================
+     ЗАПУСК И ПРИВЯЗКА ВСЕХ ОБРАБОТЧИКОВ СОБЫТИЙ
+     ========================================================================= */
+  window.addEventListener("DOMContentLoaded", () => {
+    spawnAmbientHearts();
+    initLogin();
+
+    // Плавающая кнопка фоновой музыки (видна только если заполнен CONFIG.music)
+    const btnMusic = document.getElementById("btn-music-float");
+    if (AudioFX.setupMusic(CONFIG.music)) {
+      btnMusic.classList.remove("hidden");
+      btnMusic.addEventListener("click", () => {
+        const playing = AudioFX.toggleMusic();
+        document.getElementById("music-icon").textContent = playing ? "⏸️" : "🎵";
+        document.getElementById("music-label").textContent = playing ? "Пауза" : "Музыка";
+      });
+    }
+
+    // Убегающая кнопка «Нет» на 8-м шаге квиза
+    const btnLoveNo = document.getElementById("btn-love-no");
+    btnLoveNo.addEventListener("mouseenter", dodgeLoveNo);
+    btnLoveNo.addEventListener("touchstart", dodgeLoveNo, { passive: false });
+    btnLoveNo.addEventListener("click", dodgeLoveNo);
+
+    // Кнопка «Да ❤️» -> переход в «Найди пару»
+    document.getElementById("btn-love-yes").addEventListener("click", (e) => {
+      AudioFX.match();
+      Celebration.miniHearts(e.currentTarget, 12);
+      Celebration.confetti(45, 0.5);
+      initMemoryGame();
+      setTimeout(() => {
+        goToScreen("screen-memory", 2);
+      }, 380);
+    });
+
+    // Переход к стене поздравлений от друзей
+    document.getElementById("btn-go-friends").addEventListener("click", () => {
+      AudioFX.good();
+      initFriendsWall();
+      goToScreen("screen-friends", 3);
+    });
+
+    // Закрытие модального окна поздравления
+    document.getElementById("btn-modal-x").addEventListener("click", closeFriendModal);
+    document.getElementById("btn-modal-done").addEventListener("click", closeFriendModal);
+    document.getElementById("friend-modal").addEventListener("click", (e) => {
+      if (e.target.id === "friend-modal") closeFriendModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeFriendModal();
+    });
+
+    // Переход в финал
+    document.getElementById("btn-go-finale").addEventListener("click", () => {
+      if (State.openedFriends.size >= CONFIG.friends.length) {
+        goToScreen("screen-finale", 4);
+      }
+    });
+
+    // Повторное прохождение с самого начала
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      AudioFX.pop();
+      if (State.timerId) clearInterval(State.timerId);
+      // Останавливаем возможное видео пары в финале
+      const finVid = document.querySelector("#finale-media-slot video");
+      if (finVid) {
+        finVid.pause();
+        finVid.currentTime = 0;
+      }
+      document.getElementById("passcode-input").value = "";
+      document.getElementById("login-error").style.opacity = "0";
+      goToScreen("screen-login", 0);
+    });
+  });
+</script>
+</body>
+</html>
